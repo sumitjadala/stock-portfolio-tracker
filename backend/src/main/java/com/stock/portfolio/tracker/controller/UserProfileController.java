@@ -23,7 +23,7 @@ public class UserProfileController {
     private final UserService userService;
 
     @GetMapping("/{id}")
-//    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasRole('USER')")
     public ResponseEntity<UserResponseDto> getUser(
             @PathVariable Long id) throws AccessDeniedException {
         return ResponseEntity.ok(userService.getUser(id));

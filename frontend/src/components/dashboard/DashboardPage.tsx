@@ -1,11 +1,9 @@
-import { useState, useEffect } from 'react';
-import { Box, Typography, CircularProgress, Grid, Paper, Card, CardHeader, CardContent, Stack, Container } from '@mui/material';
+import { useState } from 'react';
+import { Box, Card, CardHeader, CardContent, Stack, Container } from '@mui/material';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import PieChartIcon from '@mui/icons-material/PieChart';
 
-// import { fetchTransactions } from '../api/transactions-api';
-// Removed Firebase import
 import { useModalStore } from '../store/modalStore';
 import { StatCard } from './StatCard';
 import { HoldingsTable } from './HoldingsTable';
@@ -16,36 +14,13 @@ import { useTransactionStore } from '../store/transactionStore';
 
 const DashboardPage = () => {
   const { openTransactionModal } = useModalStore();
-  const { refreshKey } = useTransactionStore();
-  const [transactions, setTransactions] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { transactions } = useTransactionStore();
+  const [isLoading] = useState(false);
 
-  useEffect(() => {
-    console.log("DashboardPage mounted");
-    const loadTransactions = () => {
-      setIsLoading(true);
-      try {
-        const data = localStorage.getItem('transactions');
-        setTransactions(data ? JSON.parse(data) : []);
-      } catch (err: any) {
-        setError(err.message);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    loadTransactions();
-  }, [refreshKey]);
-
+  // Zustand transactions are always in sync, so no need for useEffect or refreshKey
   const totalValue = transactions.reduce((sum, tx) => sum + (tx.shares * tx.pricePerShare), 0);
   const totalHoldings = new Set(transactions.map(tx => tx.stockSymbol)).size;
 
-  if (isLoading) {
-    return <Box sx={{ display: 'flex', justifyContent: 'center', p: 5 }}><CircularProgress /></Box>;
-  }
-  if (error) {
-    return <Typography color="error" sx={{ p: 3 }}>Error: {error}</Typography>;
-  }
   if (transactions.length === 0) {
     return <EmptyState onAddTransaction={openTransactionModal} />;
   }

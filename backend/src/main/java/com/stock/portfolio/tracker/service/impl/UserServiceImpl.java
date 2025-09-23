@@ -44,12 +44,12 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public UserResponseDto login(String email, String password) {
+    public User login(String email, String password) {
         User user = userRepo.findByEmail(email)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid credentials"));
         if (!passwordEncoder.matches(password, user.getPassword()))
             throw new IllegalArgumentException("Invalid credentials");
-        return toDto(user);
+        return user;
     }
 
     @Override

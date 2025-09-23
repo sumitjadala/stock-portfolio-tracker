@@ -8,7 +8,7 @@ public interface UserService {
     UserResponseDto registerUser(UserRequestDto dto);
     UserResponseDto getUser(Long id);
 
-    UserResponseDto login(String email, String password);
+    User login(String email, String password);
     String generateJwtForUser(User user);
 
     User getUserEntityByEmail(String email);

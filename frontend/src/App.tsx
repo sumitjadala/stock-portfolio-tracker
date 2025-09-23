@@ -1,18 +1,14 @@
 import { useEffect } from 'react';
 import './App.css'
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
-// import { useEffect, useState } from 'react';
 import DashboardPage from './components/dashboard/DashboardPage';
 import AuthPage from './components/auth/AuthPage';
 import { Box } from '@mui/material';
 import AppBar from './components/appbar/AppBar';
-// Removed Firebase imports
 import LandingPage from './components/home/LandingPage';
 import { useUserStore } from './components/store/userStore';
 import TransactionModal from './components/transactions/TransactionModal';
 import { useModalStore } from './components/store/modalStore';
-
-// (removed duplicate import)
 
 const ProtectedRoute = () => {
   const { profile } = useUserStore();

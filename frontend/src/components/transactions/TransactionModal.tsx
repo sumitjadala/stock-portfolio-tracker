@@ -14,15 +14,28 @@ interface TransactionModalProps {
     onClose: () => void;
 }
 
+
+import { useEffect } from 'react';
+
 const TransactionModal = ({ open, onClose }: TransactionModalProps) => {
     const [stock, setStock] = useState('');
     const [transactionType, setTransactionType] = useState('buy');
     const [shares, setShares] = useState('');
     const [price, setPrice] = useState('');
     const [transactionDate, setTransactionDate] = useState<Date | null>(new Date());
-    const { triggerRefresh } = useTransactionStore();
+    const { addTransaction, triggerRefresh } = useTransactionStore();
     const parsedShares = Number(shares);
     const parsedPrice = Number(price);
+
+    useEffect(() => {
+        if (!open) {
+            setStock('');
+            setTransactionType('buy');
+            setShares('');
+            setPrice('');
+            setTransactionDate(new Date());
+        }
+    }, [open]);
 
     const showTransactionAmount = parsedPrice > 0;
     const transactionAmount = parsedShares * parsedPrice;
@@ -40,11 +53,7 @@ const TransactionModal = ({ open, onClose }: TransactionModalProps) => {
             date: transactionDate.toISOString(),
             transactionAmount: Number(transactionAmount)
         };
-        // Store in localStorage
-        const existing = localStorage.getItem('transactions');
-        const transactions = existing ? JSON.parse(existing) : [];
-        transactions.push(transactionPayload);
-        localStorage.setItem('transactions', JSON.stringify(transactions));
+        addTransaction(transactionPayload);
         triggerRefresh();
         onClose();
     };

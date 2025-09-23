@@ -2,14 +2,19 @@ import {
   Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Typography, IconButton
 } from '@mui/material';
+
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
+import { useTransactionStore } from '../store/transactionStore';
+
 
 interface HoldingsTableProps {
   transactions: any[];
 }
 
+
 export const HoldingsTable = ({ transactions }: HoldingsTableProps) => {
+  const { deleteTransaction } = useTransactionStore();
   return (
     <TableContainer component={Paper} variant="outlined">
       <Table>
@@ -25,8 +30,8 @@ export const HoldingsTable = ({ transactions }: HoldingsTableProps) => {
           </TableRow>
         </TableHead>
         <TableBody>
-          {transactions.map((tx) => (
-            <TableRow key={tx.id}>
+          {transactions.map((tx, idx) => (
+            <TableRow key={tx.id || idx}>
               <TableCell>
                 <Typography fontWeight="bold">{tx.stockSymbol}</Typography>
               </TableCell>
@@ -39,7 +44,7 @@ export const HoldingsTable = ({ transactions }: HoldingsTableProps) => {
                 <IconButton size="small" aria-label="edit">
                   <EditIcon fontSize="small" />
                 </IconButton>
-                <IconButton size="small" aria-label="delete">
+                <IconButton size="small" aria-label="delete" onClick={() => deleteTransaction(idx)}>
                   <DeleteIcon fontSize="small" />
                 </IconButton>
               </TableCell>

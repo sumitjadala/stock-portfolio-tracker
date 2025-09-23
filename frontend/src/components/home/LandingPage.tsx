@@ -4,9 +4,9 @@ import { Box, Container, Typography, Stack, Grid, Card, CardContent, Button, Ske
 import { Leaderboard, AddCircleOutline, Assessment } from '@mui/icons-material';
 import { featureData } from './data';
 import TransactionModal from '../transactions/TransactionModal';
-import { useState, useEffect } from 'react';
-// import { fetchTransactions } from '../api/transactions-api';
-// Removed Firebase import
+import { useTransactionStore } from '../store/transactionStore';
+import { useState } from 'react';
+
 import { Link } from 'react-router-dom';
 
 interface StatCardProps {
@@ -28,23 +28,12 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, isLoading }) => (
 
 const LandingPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [transactions, setTransactions] = useState<{ stockSymbol: string; type: string; shares: number; pricePerShare: number; date: string; transactionAmount: number; }[]>([]);
-    const [isLoading, setIsLoading] = useState(true);
 
-    // Removed old async loadInitialData and fetchTransactions usage
-    useEffect(() => {
-        setIsLoading(true);
-        try {
-            const data = localStorage.getItem('transactions');
-            setTransactions(data ? JSON.parse(data) : []);
-        } catch (err) {
-            console.error("Failed to load dashboard data:", err);
-        }
-        setIsLoading(false);
-    }, []);
+    const { transactions } = useTransactionStore();
+    const [isLoading] = useState(false);
 
-    const totalPortfolioValue = transactions.reduce((sum, tx) => sum + (tx.transactionAmount || 0), 0);
-    const holdingsCount = new Set(transactions.map(tx => tx.stockSymbol)).size;
+    const totalPortfolioValue = transactions.reduce((sum: number, tx) => sum + (tx.transactionAmount || 0), 0);
+    const holdingsCount = new Set(transactions.map((tx) => tx.stockSymbol)).size;
 
     return (
         <Box sx={{ backgroundColor: '#f4f6f8', minHeight: '100vh' }}>

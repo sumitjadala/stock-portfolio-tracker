@@ -27,9 +27,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDto> login(@RequestBody LoginRequestDto request) {
-        UserResponseDto user = userService.login(request.getEmail(), request.getPassword());
-        User userEntity = userService.getUserEntityByEmail(request.getEmail());
-        String token = userService.generateJwtForUser(userEntity);
+        User user = userService.login(request.getEmail(), request.getPassword());
+        String token = userService.generateJwtForUser(user);
 
         return ResponseEntity.ok(new LoginResponseDto(
                 user.getId(),
