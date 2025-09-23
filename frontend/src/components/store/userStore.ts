@@ -1,6 +1,4 @@
 import { create } from 'zustand';
-import { doc, getDoc } from 'firebase/firestore';
-import { db } from '../../../firebase';
 
 interface UserProfile {
   fullName: string;
@@ -11,33 +9,35 @@ interface UserProfile {
 interface UserState {
   profile: UserProfile | null;
   isLoading: boolean;
-  fetchUserProfile: (uid: string) => Promise<void>;
+  fetchUserProfile: () => Promise<void>;
   clearUserProfile: () => void;
 }
 
 export const useUserStore = create<UserState>((set) => ({
   profile: null,
   isLoading: true,
-  
-  fetchUserProfile: async (uid: string) => {
+
+  fetchUserProfile: async () => {
     set({ isLoading: true });
     try {
-      const docRef = doc(db, "users", uid);
-      const docSnap = await getDoc(docRef);
+      const token = localStorage.getItem('jwt');
+      const id = JSON.parse(localStorage.getItem('user'))?.id;
 
-      if (docSnap.exists()) {
-        set({ profile: docSnap.data() as UserProfile, isLoading: false });
-      } else {
-        console.log("No such user profile document!");
-        set({ profile: null, isLoading: false });
-      }
+      if (!token) throw new Error('No JWT token found');
+      const response = await fetch(`http://localhost:8080/api/v1/user/${id}`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to fetch user profile');
+      const data = await response.json();
+      set({ profile: data, isLoading: false });
     } catch (error) {
-      console.error("Error fetching user profile:", error);
       set({ profile: null, isLoading: false });
     }
   },
 
   clearUserProfile: () => {
     set({ profile: null });
+    localStorage.removeItem('jwt');
+    localStorage.removeItem('user');
   }
 }));

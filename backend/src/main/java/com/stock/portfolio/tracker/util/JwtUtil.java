@@ -1,4 +1,4 @@
-package com.sj.user_service.util;
+package com.stock.portfolio.tracker.util;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;

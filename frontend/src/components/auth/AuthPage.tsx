@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
+import { useUserStore } from '../store/userStore';
 import { Box, Container, Typography, Card, TextField, Button, Stack, ToggleButtonGroup, ToggleButton, Link, Alert } from '@mui/material';
-import { auth } from '../../../firebase';
-import {
-  createUserWithEmailAndPassword,
-  signInWithEmailAndPassword,
-  sendPasswordResetEmail
-} from "firebase/auth";
 import { useNavigate } from 'react-router-dom';
-import { doc, setDoc } from "firebase/firestore";
-import { db } from '../../../firebase';
+import { id } from 'date-fns/locale';
 
 type AuthMode = 'login' | 'signup';
 
@@ -17,7 +11,7 @@ const AuthPage = () => {
   const [showReset, setShowReset] = useState(false);
   const navigate = useNavigate();
   const [fullName, setFullName] = useState('');
-  const [phoneNumber, setPhoneNumber] = useState('');
+  const [mobileNumber, setMobileNumber] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -33,58 +27,52 @@ const AuthPage = () => {
     }
   };
 
+  const { fetchUserProfile } = useUserStore();
   const handleAuthAction = async () => {
     setError(null);
-
-    if (mode === 'signup') {
-      if (password !== confirmPassword) {
-        setError("Passwords do not match.");
+    try {
+      if (mode === 'signup') {
+        if (password !== confirmPassword) {
+          setError("Passwords do not match.");
+          return;
+        }
+        const response = await fetch('http://localhost:8080/api/v1/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fullName, email, mobileNumber, password }),
+        });
+        if (!response.ok) {
+          const errorData = await response.text();
+          setError(errorData || 'Registration failed');
+          return;
+        }
+        // Auto-login after signup
+      }
+      // Login (after signup or direct login)
+      const loginResponse = await fetch('http://localhost:8080/api/v1/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!loginResponse.ok) {
+        const errorData = await loginResponse.text();
+        setError(errorData || 'Login failed');
         return;
       }
-      try {
-        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        const user = userCredential.user;
-        const token = await user.getIdToken();
-
-        await fetch('http://localhost:3000/users', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            fullName: fullName,
-            email: user.email,
-            phoneNumber: phoneNumber,
-          }),
-        });
-        navigate('/dashboard');
-      } catch (err: any) {
-        setError(err.message);
-      }
-    } else {
-      try {
-        await signInWithEmailAndPassword(auth, email, password);
-        navigate('/dashboard');
-      } catch (err: any) {
-        setError(err.message);
-      }
+      const data = await loginResponse.json();
+      localStorage.setItem('jwt', data.token);
+      // Optionally store user info
+      localStorage.setItem('user', JSON.stringify({ fullName: data.fullName, email: data.email, id: data.id }));
+      await fetchUserProfile();
+      navigate('/home');
+    } catch (err: any) {
+      setError(err.message || 'An error occurred');
     }
   };
 
+  // Password reset is not implemented in Java backend
   const handlePasswordReset = async () => {
-    setError(null);
-    if (!email) {
-      setError("Please enter your email to receive a reset link.");
-      return;
-    }
-    try {
-      await sendPasswordResetEmail(auth, email);
-      alert('A password reset link has been sent to your email.'); // Simple confirmation
-      setShowReset(false); // Hide the reset form
-    } catch (err: any) {
-      setError(err.message);
-    }
+    setError('Password reset is not available. Please contact support.');
   };
 
   return (
@@ -130,7 +118,7 @@ const AuthPage = () => {
               {mode === 'signup' && (
                 <>
                   <TextField label="Full Name" variant="outlined" fullWidth value={fullName} onChange={(e) => setFullName(e.target.value)} sx={{ mb: 2 }} />
-                  <TextField label="Phone Number" variant="outlined" fullWidth value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} />
+                  <TextField label="Mobile Number" variant="outlined" fullWidth value={mobileNumber} onChange={(e) => setMobileNumber(e.target.value)} />
                 </>
               )}
               <TextField label="Email" variant="outlined" fullWidth value={email} onChange={(e) => setEmail(e.target.value)} />

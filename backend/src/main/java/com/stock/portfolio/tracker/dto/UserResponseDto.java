@@ -1,4 +1,4 @@
-package com.sj.user_service.dto;
+package com.stock.portfolio.tracker.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -11,8 +11,9 @@ import lombok.NoArgsConstructor;
 @Builder
 public class UserResponseDto {
     private Long id;
+    private String fullName;
+    private String mobileNumber;
     private String email;
-    private String role;
-    private String username;
     private boolean enabled;
+    private String role;
 }

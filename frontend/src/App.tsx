@@ -1,20 +1,22 @@
+import { useEffect } from 'react';
 import './App.css'
 import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
-import { useEffect, useState } from 'react';
+// import { useEffect, useState } from 'react';
 import DashboardPage from './components/dashboard/DashboardPage';
 import AuthPage from './components/auth/AuthPage';
-import { Box, CircularProgress } from '@mui/material';
+import { Box } from '@mui/material';
 import AppBar from './components/appbar/AppBar';
-import { auth } from '../firebase';
-import { onAuthStateChanged } from 'firebase/auth';
-import type { User } from 'firebase/auth';
+// Removed Firebase imports
 import LandingPage from './components/home/LandingPage';
 import { useUserStore } from './components/store/userStore';
 import TransactionModal from './components/transactions/TransactionModal';
 import { useModalStore } from './components/store/modalStore';
 
-const ProtectedRoute = ({ user }: { user: User | null }) => {
-  if (!user) {
+// (removed duplicate import)
+
+const ProtectedRoute = () => {
+  const { profile } = useUserStore();
+  if (!profile) {
     return <Navigate to="/" replace />;
   }
   return <Outlet />;
@@ -46,47 +48,33 @@ const AppLayout = () => {
   );
 };
 
+
 function App() {
-  const [user, setUser] = useState<User | null>(null);
-  const [loading, setLoading] = useState(true);
-  const { fetchUserProfile, clearUserProfile } = useUserStore();
+  const { profile, fetchUserProfile } = useUserStore();
 
+  // On app mount, if JWT exists, fetch user profile to populate Zustand store
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      if (currentUser) {
-        fetchUserProfile(currentUser.uid);
-      } else {
-        clearUserProfile();
-      }
-      setLoading(false);
-    });
-    return () => unsubscribe();
-  }, [fetchUserProfile, clearUserProfile]);
-
-  if (loading) {
-    return (
-      <Box sx={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
-        <CircularProgress />
-      </Box>
-    );
-  }
+    const token = localStorage.getItem('jwt');
+    if (token) {
+      fetchUserProfile();
+    }
+  }, [fetchUserProfile]);
 
   return (
     <BrowserRouter>
       <Routes>
         <Route 
           path="/" 
-          element={user ? <Navigate to="/dashboard" replace /> : <AuthPage />} 
+          element={profile ? <Navigate to="/home" replace /> : <AuthPage />} 
         />
 
-        <Route element={<ProtectedRoute user={user} />}>
+        <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/home" element={<LandingPage />} />
           </Route>
         </Route>
-        <Route path="*" element={<Navigate to={user ? "/dashboard" : "/"} replace />} />
+        <Route path="*" element={<Navigate to={profile ? "/home" : "/"} replace />} />
 
       </Routes>
     </BrowserRouter>

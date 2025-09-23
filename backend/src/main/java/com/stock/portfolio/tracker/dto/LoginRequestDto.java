@@ -1,7 +1,6 @@
-package com.sj.user_service.dto;
+package com.stock.portfolio.tracker.dto;
 
 import lombok.AllArgsConstructor;
-import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 

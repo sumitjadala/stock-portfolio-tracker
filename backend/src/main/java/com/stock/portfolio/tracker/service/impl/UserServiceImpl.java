@@ -1,11 +1,11 @@
-package com.sj.user_service.service.impl;
+package com.stock.portfolio.tracker.service.impl;
 
-import com.sj.user_service.dto.UserRequestDto;
-import com.sj.user_service.dto.UserResponseDto;
-import com.sj.user_service.entity.User;
-import com.sj.user_service.repository.UserRepository;
-import com.sj.user_service.service.UserService;
-import com.sj.user_service.util.JwtUtil;
+import com.stock.portfolio.tracker.dto.UserRequestDto;
+import com.stock.portfolio.tracker.dto.UserResponseDto;
+import com.stock.portfolio.tracker.entity.User;
+import com.stock.portfolio.tracker.repo.UserRepository;
+import com.stock.portfolio.tracker.service.UserService;
+import com.stock.portfolio.tracker.util.JwtUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -27,8 +27,9 @@ public class UserServiceImpl implements UserService {
         User user = User.builder()
                 .email(dto.getEmail())
                 .password(passwordEncoder.encode(dto.getPassword()))
-                .role(dto.getRole() == null ? "SELLER" : dto.getRole())
-                .username(dto.getUsername())
+                .role("USER")
+                .mobileNumber(dto.getMobileNumber())
+                .fullName(dto.getFullName())
                 .enabled(true)
                 .build();
         user = userRepo.save(user);
@@ -55,7 +56,7 @@ public class UserServiceImpl implements UserService {
     public String generateJwtForUser(User user) {
         return jwtUtil.generateToken(
                 user.getEmail(),
-                Map.of("role", user.getRole(), "userId", user.getId(), "sellerId", user.getUuid())
+                Map.of("role", user.getRole(), "userId", user.getUuid())
         );
     }
 
@@ -75,7 +76,9 @@ public class UserServiceImpl implements UserService {
     private UserResponseDto toDto(User user) {
         return UserResponseDto.builder()
                 .id(user.getId())
+                .fullName(user.getFullName())
                 .email(user.getEmail())
+                .mobileNumber(user.getMobileNumber())
                 .role(user.getRole())
                 .enabled(user.isEnabled())
                 .build();

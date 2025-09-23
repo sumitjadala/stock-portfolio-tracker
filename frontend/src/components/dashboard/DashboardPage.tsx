@@ -4,8 +4,8 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import ShowChartIcon from '@mui/icons-material/ShowChart';
 import PieChartIcon from '@mui/icons-material/PieChart';
 
-import { fetchTransactions } from '../api/transactions-api';
-import { auth } from '../../../firebase';
+// import { fetchTransactions } from '../api/transactions-api';
+// Removed Firebase import
 import { useModalStore } from '../store/modalStore';
 import { StatCard } from './StatCard';
 import { HoldingsTable } from './HoldingsTable';
@@ -22,14 +22,12 @@ const DashboardPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const loadTransactions = async () => {
+    console.log("DashboardPage mounted");
+    const loadTransactions = () => {
       setIsLoading(true);
       try {
-        const user = auth.currentUser;
-        if (!user) throw new Error("No user is logged in.");
-        const token = await user.getIdToken();
-        const data = await fetchTransactions(token);
-        setTransactions(data);
+        const data = localStorage.getItem('transactions');
+        setTransactions(data ? JSON.parse(data) : []);
       } catch (err: any) {
         setError(err.message);
       } finally {

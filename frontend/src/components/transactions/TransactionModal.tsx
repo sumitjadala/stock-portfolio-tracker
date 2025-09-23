@@ -8,7 +8,6 @@ import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import CloseIcon from '@mui/icons-material/Close';
-import { auth } from '../../../firebase'; // Adjusted path to be more robust
 
 interface TransactionModalProps {
     open: boolean;
@@ -28,45 +27,26 @@ const TransactionModal = ({ open, onClose }: TransactionModalProps) => {
     const showTransactionAmount = parsedPrice > 0;
     const transactionAmount = parsedShares * parsedPrice;
 
-    const handleAddTransaction = async () => {
-        const user = auth.currentUser;
-        if (!user) {
-            console.error("No user is logged in. Cannot save transaction.");
-            return;
-        }
+    const handleAddTransaction = () => {
         if (!stock || !shares || !price || !transactionDate) {
             console.error("All fields must be filled out.");
             return;
         }
-        try {
-            const token = await user.getIdToken();
-            const transactionPayload = {
-                stockSymbol: stock,
-                type: transactionType,
-                shares: Number(shares),
-                pricePerShare: Number(price),
-                date: transactionDate.toISOString(),
-                transactionAmount: Number(transactionAmount)
-            };
-            const response = await fetch('http://localhost:3000/transactions', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}`,
-                },
-                body: JSON.stringify(transactionPayload),
-            });
-            if (!response.ok) {
-                const errorData = await response.json();
-                throw new Error(errorData.message || `Server responded with ${response.status}`);
-            }
-            const result = await response.json();
-            console.log("Transaction saved successfully via backend:", result);
-            triggerRefresh();
-            onClose();
-        } catch (error) {
-            console.error("Failed to save transaction:", error);
-        }
+        const transactionPayload = {
+            stockSymbol: stock,
+            type: transactionType,
+            shares: Number(shares),
+            pricePerShare: Number(price),
+            date: transactionDate.toISOString(),
+            transactionAmount: Number(transactionAmount)
+        };
+        // Store in localStorage
+        const existing = localStorage.getItem('transactions');
+        const transactions = existing ? JSON.parse(existing) : [];
+        transactions.push(transactionPayload);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        triggerRefresh();
+        onClose();
     };
 
     return (

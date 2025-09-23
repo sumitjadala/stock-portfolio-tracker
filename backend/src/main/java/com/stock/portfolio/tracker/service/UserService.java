@@ -1,8 +1,8 @@
-package com.sj.user_service.service;
+package com.stock.portfolio.tracker.service;
 
-import com.sj.user_service.dto.UserRequestDto;
-import com.sj.user_service.dto.UserResponseDto;
-import com.sj.user_service.entity.User;
+import com.stock.portfolio.tracker.dto.UserRequestDto;
+import com.stock.portfolio.tracker.dto.UserResponseDto;
+import com.stock.portfolio.tracker.entity.User;
 
 public interface UserService {
     UserResponseDto registerUser(UserRequestDto dto);

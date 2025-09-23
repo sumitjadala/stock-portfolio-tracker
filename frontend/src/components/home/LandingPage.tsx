@@ -5,8 +5,8 @@ import { Leaderboard, AddCircleOutline, Assessment } from '@mui/icons-material';
 import { featureData } from './data';
 import TransactionModal from '../transactions/TransactionModal';
 import { useState, useEffect } from 'react';
-import { fetchTransactions } from '../api/transactions-api';
-import { auth } from '../../../firebase';
+// import { fetchTransactions } from '../api/transactions-api';
+// Removed Firebase import
 import { Link } from 'react-router-dom';
 
 interface StatCardProps {
@@ -28,36 +28,22 @@ const StatCard: React.FC<StatCardProps> = ({ title, value, isLoading }) => (
 
 const LandingPage = () => {
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [transactions, setTransactions] = useState<any[]>([]);
+    const [transactions, setTransactions] = useState<{ stockSymbol: string; type: string; shares: number; pricePerShare: number; date: string; transactionAmount: number; }[]>([]);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
 
+    // Removed old async loadInitialData and fetchTransactions usage
     useEffect(() => {
-        const loadInitialData = async () => {
-            setIsLoading(true);
-            try {
-                const user = auth.currentUser;
-                if (!user) {
-                    setIsLoading(false);
-                    return;
-                }
-                const token = await user.getIdToken();
-                const data = await fetchTransactions(token);
-                setTransactions(data);
-            } catch (err: any) {
-                console.error("Failed to load dashboard data:", err);
-                setError(err.message);
-            } finally {
-                setIsLoading(false);
-            }
-        };
-        loadInitialData();
+        setIsLoading(true);
+        try {
+            const data = localStorage.getItem('transactions');
+            setTransactions(data ? JSON.parse(data) : []);
+        } catch (err) {
+            console.error("Failed to load dashboard data:", err);
+        }
+        setIsLoading(false);
     }, []);
 
-    const totalPortfolioValue = transactions.reduce(
-        (sum, tx) => sum + (tx.transactionAmount || 0),
-        0
-    );
+    const totalPortfolioValue = transactions.reduce((sum, tx) => sum + (tx.transactionAmount || 0), 0);
     const holdingsCount = new Set(transactions.map(tx => tx.stockSymbol)).size;
 
     return (
@@ -179,6 +165,6 @@ const LandingPage = () => {
 
         </Box>
     );
-};
+}
 
 export default LandingPage;

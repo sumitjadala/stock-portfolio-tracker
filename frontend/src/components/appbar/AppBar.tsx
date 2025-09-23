@@ -3,8 +3,7 @@ import React, { useState } from 'react';
 import { Box, Typography, IconButton, Tooltip, Menu, MenuItem, Stack, Button } from '@mui/material';
 import { Leaderboard, AccountCircle, Logout, AddCircleOutline } from '@mui/icons-material';
 import { Link, useNavigate } from 'react-router-dom';
-import { auth } from '../../../firebase';
-import { signOut } from 'firebase/auth';
+// Removed Firebase imports
 import { useUserStore } from '../store/userStore';
 import { useModalStore } from '../store/modalStore';
 
@@ -23,14 +22,11 @@ const AppBar = () => {
         setAnchorEl(null);
     };
 
-    const handleLogout = async () => {
+    const { clearUserProfile } = useUserStore();
+    const handleLogout = () => {
         handleMenuClose();
-        try {
-            await signOut(auth);
-            navigate('/');
-        } catch (error) {
-            console.error("Error signing out: ", error);
-        }
+        clearUserProfile();
+        navigate('/');
     };
 
     return (

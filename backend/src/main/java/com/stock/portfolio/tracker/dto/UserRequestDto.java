@@ -1,4 +1,4 @@
-package com.sj.user_service.dto;
+package com.stock.portfolio.tracker.dto;
 
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -6,7 +6,8 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 public class UserRequestDto {
-    private String username;
+    private String fullName;
+    private String mobileNumber;
     private String email;
     private String password;
     private String role;
